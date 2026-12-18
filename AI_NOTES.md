@@ -32,6 +32,38 @@ git вже ініціалізований, працювати поетапно, 
 - Nested $count in $expand ignored
 - CORS: `Access-Control-Allow-Origin: *`, GET only -> fetch from browser OK
 - Products: no nulls in price/stock fields; ReorderLevel = 0 for 24 products
-- Stock: 5 out of stock (4 discontinued), 17 active low (0 < stock <= reorder), total value ~74 050.85
+- Stock: 5 out of stock (4 discontinued), 18 need reorder (Discontinued = false and UnitsInStock <= ReorderLevel), total value ~74 050.85
 - Suppliers: many nulls (Region 20, Fax 16, HomePage 24); HomePage in Access format `text#url#`
 - Missing entity -> HTTP 404 + JSON `error.message`
+
+## Prompt 2
+
+```
+помилка в дослідженні 17 товарів з низьким залишком, але має бути 18. Умови 0<stock в завданні нема не придумуй свої. Виправ це в AI_NOTES.
+
+твоя задача зробити сторінку монітор складських залишків. Потрібна таблиця товарів: назва категорія постачальник ціна залишок статус. Має бути фільтр по категорії, пошук по назві без врахування регістру, також сортування по ціні і залишку.
+Умова при якій товар потребує дозамовлення: Discontinued = false і UnitsInStock <= ReorderLevel такі товари виділити червоним.
+Цю всю інфу  треба виводити як table html, над таблицею треба підсумки загальні: кількість товарів, скільки потребують дозамовлення та вартість залишків із двова знаками після коми.
+В js треба клас Product з методом needsReorder() та властивістю stockValue.
+Запити через async await, показувати завантаження та помилку.
+Зробити стилі та таблицю адаптивно, 375px має нормально відображатись, медіа запити тощо.
+Зроби щоб app js через defer.
+Працюємо поетапно, спочатку напиши етапи. Після кожного етапу зупиняйся та пропонуй коміт, потрібно погоджувати із мною.
+js потім, заглушки створи
+```
+
+### Actions
+- Fixed reorder count: 17 -> 18 (removed invented `0 < stock` condition)
+- Verified via OData `$filter=Discontinued eq false and UnitsInStock le ReorderLevel&$count=true` -> 18
+- Proposed stages, waiting for approval
+
+## Prompt 3
+
+```
+погоджую, підсупки по фідфільтрованим, сортування списком через select option
+```
+
+### Actions
+- Decisions: summary by filtered list; sort via `<select>`
+- Stage 0: already committed by user (`init`, `docs`)
+- Stage 1: HTML markup (defer, controls, summary, status, table)

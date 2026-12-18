@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Stock Monitor</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
 </head>
 <body class="page">
   <header class="header">
@@ -12,11 +13,71 @@
   </header>
 
   <main class="main">
-    <!-- content -->
+    <!-- filters -->
+    <section class="controls" aria-label="Filters">
+      <div class="controls__field">
+        <label class="controls__label" for="category">Category</label>
+        <select class="controls__select" id="category">
+          <option value="">All categories</option>
+        </select>
+      </div>
+
+      <div class="controls__field">
+        <label class="controls__label" for="search">Search</label>
+        <input class="controls__input" id="search" type="search" placeholder="Product name" autocomplete="off">
+      </div>
+
+      <div class="controls__field">
+        <label class="controls__label" for="sort">Sort by</label>
+        <select class="controls__select" id="sort">
+          <option value="">Default</option>
+          <option value="price-asc">Price: low to high</option>
+          <option value="price-desc">Price: high to low</option>
+          <option value="stock-asc">Stock: low to high</option>
+          <option value="stock-desc">Stock: high to low</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- totals (filtered) -->
+    <section class="summary" aria-label="Summary">
+      <div class="summary__item">
+        <span class="summary__label">Products</span>
+        <span class="summary__value" id="summary-total">0</span>
+      </div>
+      <div class="summary__item summary__item--alert">
+        <span class="summary__label">Need reorder</span>
+        <span class="summary__value" id="summary-reorder">0</span>
+      </div>
+      <div class="summary__item">
+        <span class="summary__label">Stock value</span>
+        <span class="summary__value" id="summary-value">0.00</span>
+      </div>
+    </section>
+
+    <!-- loading / error -->
+    <div class="status" id="status" role="status" aria-live="polite" hidden></div>
+
+    <!-- products -->
+    <div class="table-wrap">
+      <table class="table">
+        <thead class="table__head">
+          <tr class="table__row">
+            <th class="table__cell table__cell--head" scope="col">Name</th>
+            <th class="table__cell table__cell--head" scope="col">Category</th>
+            <th class="table__cell table__cell--head" scope="col">Supplier</th>
+            <th class="table__cell table__cell--head table__cell--num" scope="col">Price</th>
+            <th class="table__cell table__cell--head table__cell--num" scope="col">Stock</th>
+            <th class="table__cell table__cell--head" scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody class="table__body" id="table-body"></tbody>
+      </table>
+    </div>
   </main>
 
-  <footer class="footer"></footer>
-
-  <script src="app.js"></script>
+  <footer class="footer">
+    <p class="footer__text">Data: Northwind OData V4</p>
+  </footer>
 </body>
 </html>
