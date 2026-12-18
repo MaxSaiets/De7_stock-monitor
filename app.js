@@ -27,6 +27,22 @@ const dom = {
   summaryValue: document.getElementById('summary-value'),
 };
 
+// 2 decimals, en grouping (1,234.50)
+const moneyFormat = new Intl.NumberFormat('en-US', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+// table columns (labels = <th>, used by mobile cards)
+const COLUMNS = {
+  name: 'Name',
+  category: 'Category',
+  supplier: 'Supplier',
+  price: 'Price',
+  stock: 'Stock',
+  status: 'Status',
+};
+
 // model
 class Product {
   constructor(data) {
@@ -129,8 +145,60 @@ function renderCategories(products) {
 }
 
 // table rows
+// status: discontinued > reorder > ok
+function getStatus(product) {
+  if (product.discontinued) return { text: 'Discontinued', modifier: 'discontinued' };
+  if (product.needsReorder()) return { text: 'Reorder', modifier: 'reorder' };
+  return { text: 'OK', modifier: 'ok' };
+}
+
+// td with mobile label
+function createCell(label, content, isNum = false) {
+  const cell = document.createElement('td');
+  cell.className = isNum ? 'table__cell table__cell--num' : 'table__cell';
+  cell.dataset.label = label;
+
+  if (typeof content === 'string') cell.textContent = content;
+  else cell.append(content);
+
+  return cell;
+}
+
+function createRow(product) {
+  const row = document.createElement('tr');
+  row.className = product.needsReorder() ? 'table__row table__row--reorder' : 'table__row';
+
+  const status = getStatus(product);
+  const badge = document.createElement('span');
+  badge.className = `badge badge--${status.modifier}`;
+  badge.textContent = status.text;
+
+  row.append(
+    createCell(COLUMNS.name, product.name),
+    createCell(COLUMNS.category, product.category),
+    createCell(COLUMNS.supplier, product.supplier),
+    createCell(COLUMNS.price, moneyFormat.format(product.price), true),
+    createCell(COLUMNS.stock, String(product.stock), true),
+    createCell(COLUMNS.status, badge),
+  );
+
+  return row;
+}
+
 function renderTable(products) {
-  // TODO
+  if (!products.length) {
+    const row = document.createElement('tr');
+    const cell = document.createElement('td');
+    cell.className = 'table__cell table__empty';
+    cell.colSpan = Object.keys(COLUMNS).length;
+    cell.textContent = 'No products found';
+    row.append(cell);
+    dom.tableBody.replaceChildren(row);
+    return;
+  }
+
+  // one DOM update
+  dom.tableBody.replaceChildren(...products.map(createRow));
 }
 
 // totals for filtered list

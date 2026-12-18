@@ -165,3 +165,18 @@ js потім, заглушки створи
 - OData check: all 8 categories have products (5..13) -> build list from loaded products, no extra request
 - Step 6: `renderCategories` — unique names via `Set`, sort A-Z (`localeCompare`), `<option>` via createElement + textContent, keep "All categories"
 - Tested in Node with fake select: 9 options, sorted, unique, each option filters to products (sum 77) — all PASS
+
+## Prompt 12
+
+```
+закомітив. давай renderTable
+```
+
+### Actions
+- OData check: statuses OK 51 / Reorder 18 / Discontinued 8 (4 discontinued have low stock -> not red); prices like 15.5 -> need 2 decimals; longest supplier 38 chars
+- Step 7: `renderTable` + helpers `getStatus`, `createCell`, `createRow`
+- Added `moneyFormat` (Intl en-US, 2 decimals) and `COLUMNS` (labels for `data-label`)
+- Red row: `table__row--reorder` only if `needsReorder()`; badge `badge--ok|reorder|discontinued`
+- Empty list -> "No products found" (colspan 6); `replaceChildren` -> one DOM update
+- textContent only -> no HTML injection
+- Tested in Node with fake DOM: 15 checks PASS
