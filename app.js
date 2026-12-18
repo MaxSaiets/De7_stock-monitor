@@ -112,8 +112,20 @@ function sortProducts(products) {
 }
 
 // category options
+// from loaded products -> no extra request
 function renderCategories(products) {
-  // TODO
+  const names = [...new Set(products.map((product) => product.category))]
+    .sort((a, b) => a.localeCompare(b, 'en'));
+
+  const options = names.map((name) => {
+    const option = document.createElement('option');
+    option.value = name;
+    option.textContent = name;
+    return option;
+  });
+
+  // keep first "All categories" option
+  dom.category.append(...options);
 }
 
 // table rows

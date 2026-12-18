@@ -154,3 +154,14 @@ js потім, заглушки створи
 - Step 5: `sortProducts` — parse `field-direction` from select, `SORT_FIELDS` map, numeric compare * sign, copy array; `''` / unknown -> unchanged
 - Stable sort -> ties keep ProductID order (asc and desc)
 - Tested in Node on real data: 12 checks PASS; stock-asc top 6 == OData `$orderby=UnitsInStock,ProductID`
+
+## Prompt 11
+
+```
+закомітив. давай renderCategories
+```
+
+### Actions
+- OData check: all 8 categories have products (5..13) -> build list from loaded products, no extra request
+- Step 6: `renderCategories` — unique names via `Set`, sort A-Z (`localeCompare`), `<option>` via createElement + textContent, keep "All categories"
+- Tested in Node with fake select: 9 options, sorted, unique, each option filters to products (sum 77) — all PASS
