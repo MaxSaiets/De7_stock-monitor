@@ -27,12 +27,6 @@ const dom = {
   summaryValue: document.getElementById('summary-value'),
 };
 
-// 2 decimals, en grouping (1,234.50)
-const moneyFormat = new Intl.NumberFormat('en-US', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-
 // table columns (labels = <th>, used by mobile cards)
 const COLUMNS = {
   name: 'Name',
@@ -106,24 +100,15 @@ function filterProducts(products) {
   });
 }
 
-// sort: price / stock, asc / desc
-// select value -> Product field
-const SORT_FIELDS = {
-  price: 'price',
-  stock: 'stock',
-};
-
 function sortProducts(products) {
-  // '' = default (server order by ProductID)
+  // '' = default order
   if (!state.sort) return products;
 
-  const [key, direction] = state.sort.split('-');
-  const field = SORT_FIELDS[key];
-  if (!field) return products;
+  // 'price-desc' -> field 'price', direction 'desc'
+  const [field, direction] = state.sort.split("-");
+  const sign = direction === "desc" ? -1 : 1;
 
-  const sign = direction === 'desc' ? -1 : 1;
-
-  // copy -> no mutation; stable sort keeps id order on ties
+  // copy, sort changes the array
   return [...products].sort((a, b) => (a[field] - b[field]) * sign);
 }
 
@@ -177,7 +162,7 @@ function createRow(product) {
     createCell(COLUMNS.name, product.name),
     createCell(COLUMNS.category, product.category),
     createCell(COLUMNS.supplier, product.supplier),
-    createCell(COLUMNS.price, moneyFormat.format(product.price), true),
+    createCell(COLUMNS.price, product.price.toFixed(2), true),
     createCell(COLUMNS.stock, String(product.stock), true),
     createCell(COLUMNS.status, badge),
   );
@@ -203,18 +188,27 @@ function renderTable(products) {
 
 // totals for filtered list
 function renderSummary(products) {
-  const reorderCount = products.filter((product) => product.needsReorder()).length;
-  const totalValue = products.reduce((sum, product) => sum + product.stockValue, 0);
+  const reorderCount = products.filter((product) =>
+    product.needsReorder(),
+  ).length;
+  const totalValue = products.reduce(
+    (sum, product) => sum + product.stockValue,
+    0,
+  );
 
   dom.summaryTotal.textContent = String(products.length);
   dom.summaryReorder.textContent = String(reorderCount);
-  // float noise (…849999) removed by 2-decimal format
-  dom.summaryValue.textContent = moneyFormat.format(totalValue);
+  // sum first, round at the end
+  dom.summaryValue.textContent = totalValue.toFixed(2);
 }
 
 // filter -> sort -> render
 function update() {
-  // TODO
+  const filtered = filterProducts(state.products);
+
+  renderTable(sortProducts(filtered));
+  // totals by filtered list (order irrelevant)
+  renderSummary(filtered);
 }
 
 // ui states
@@ -238,13 +232,41 @@ function hideStatus() {
 }
 
 // events
+// controls -> state (browser may restore form values on reload)
+function readControls() {
+  state.category = dom.category.value;
+  state.search = dom.search.value;
+  state.sort = dom.sort.value;
+}
+
+function handleChange() {
+  readControls();
+  update();
+}
+
 function bindEvents() {
-  // TODO
+  dom.category.addEventListener("change", handleChange);
+  dom.search.addEventListener("input", handleChange);
+  dom.sort.addEventListener("change", handleChange);
 }
 
 // start
 async function init() {
-  // TODO
+  showLoading();
+
+  try {
+    state.products = await fetchProducts();
+  } catch (error) {
+    showError(error.message);
+    return;
+  }
+
+  hideStatus();
+  renderCategories(state.products);
+  readControls();
+  // events after load -> no render on empty list
+  bindEvents();
+  update();
 }
 
 init();

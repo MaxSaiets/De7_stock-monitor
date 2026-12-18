@@ -192,3 +192,18 @@ js потім, заглушки створи
 - Float sum = 74050.84999999999 -> 2-decimal format gives 74,050.85, no cents math needed
 - Step 8: `renderSummary` — count, `needsReorder()` count, sum of `stockValue`, `moneyFormat` (2 decimals)
 - Tested in Node: ALL + 8 categories match expected, search, zero stock, empty list — 13 checks PASS
+
+## Prompt 14
+
+```
+закомітив. update bindEvents і init разом
+```
+
+### Actions
+- Step 9: `update` — filter -> sort -> renderTable; summary by filtered list
+- Step 10: `bindEvents` — category/sort `change`, search `input` -> `handleChange`; `readControls` syncs state from controls (browser may restore form values)
+- Step 11: `init` — showLoading -> fetchProducts -> hideStatus -> renderCategories -> readControls -> bindEvents -> update; catch -> showError
+- Events bound after load -> no render on empty list
+- E2E test: headless Chrome via CDP, real page + real OData — 19 checks PASS (loading, defer, 77 rows, totals, filter, search, sort, empty, 375px cards without horizontal scroll, error on blocked API, no JS errors)
+- First run: loading check FAIL — test timing (checked before defer script ran), fixed test, not code
+- Screenshots reviewed: desktop, 375px, error
