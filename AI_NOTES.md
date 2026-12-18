@@ -94,3 +94,39 @@ js потім, заглушки створи
 - Class `Product`: constructor, `needsReorder()`, getter `stockValue`
 - Stubs: fetchProducts (async), filterProducts, sortProducts, renderCategories, renderTable, renderSummary, update, showLoading, showError, hideStatus, bindEvents, init (async)
 - Removed DOMContentLoaded (defer -> DOM ready)
+
+## Prompt 6
+
+```
+зарез поетапно кожну функцію js запропонуй та пишем разом, перед роботою досліджуй odata тощо. після кожної функції зупиняйся, поясни що вона робить та як дуже коротко та протестуй
+```
+
+### Actions
+- Plan: Product -> fetchProducts -> status fns -> filter -> sort -> renderCategories -> renderTable -> renderSummary -> update -> bindEvents -> init
+- OData check: nested `$select` in `$expand` ignored without outer `$select` -> full Category with Picture (~300 KB/page vs ~5 KB)
+- Fixed PRODUCTS_QUERY: added outer `$select`; nextLink keeps it
+- Step 1: class Product (fields map, `needsReorder()`, getter `stockValue`)
+- Tested in Node on real data: 77 products, 18 reorder, value 74050.85 — all PASS
+
+## Prompt 7
+
+```
+продовжуй далі без коміту, fetchProducts
+```
+
+### Actions
+- OData check: errors = JSON `{ error: { message } }`, HTTP 400 / 404
+- Step 2: `fetchProducts` — async/await loop over `@odata.nextLink` (relative -> `new URL`), `response.ok` check, OData error message, returns `Product[]`
+- Tested in Node: 77 products / 4 requests, nextLink keeps `$select`, 400 / 503 / network errors -> throw — all PASS
+
+## Prompt 8
+
+```
+продовжуй далі без коміту, showLoading showError hideStatus
+```
+
+### Actions
+- Step 3: `showLoading` (`status--loading`), `showError` (`status--error`), `hideStatus` (hidden + reset)
+- `textContent` only -> no HTML injection
+- Tested in Node with fake element: 3 states + html in message stays text — all PASS
+- Checked CSS classes exist in styles.css

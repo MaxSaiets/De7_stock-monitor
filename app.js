@@ -2,7 +2,10 @@
 
 // config
 const API_URL = 'https://services.odata.org/V4/Northwind/Northwind.svc';
-const PRODUCTS_QUERY = '/Products?$expand=Category($select=CategoryName),Supplier($select=CompanyName)';
+// outer $select required, else $expand returns full Category (with Picture)
+const PRODUCTS_QUERY = '/Products'
+  + '?$select=ProductID,ProductName,UnitPrice,UnitsInStock,ReorderLevel,Discontinued'
+  + '&$expand=Category($select=CategoryName),Supplier($select=CompanyName)';
 
 // state
 const state = {
@@ -27,23 +30,52 @@ const dom = {
 // model
 class Product {
   constructor(data) {
-    // TODO: map OData fields
+    this.id = data.ProductID;
+    this.name = data.ProductName;
+    this.category = data.Category?.CategoryName ?? '—';
+    this.supplier = data.Supplier?.CompanyName ?? '—';
+    this.price = Number(data.UnitPrice) || 0;
+    this.stock = Number(data.UnitsInStock) || 0;
+    this.reorderLevel = Number(data.ReorderLevel) || 0;
+    this.discontinued = Boolean(data.Discontinued);
   }
 
   // active and stock <= reorder level
   needsReorder() {
-    // TODO
+    return !this.discontinued && this.stock <= this.reorderLevel;
   }
 
   // price * stock
   get stockValue() {
-    // TODO
+    return this.price * this.stock;
   }
 }
 
 // api: all pages via @odata.nextLink
 async function fetchProducts() {
-  // TODO
+  const base = `${API_URL}/`;
+  let url = API_URL + PRODUCTS_QUERY;
+  const items = [];
+
+  // server page size = 20 -> loop
+  while (url) {
+    const response = await fetch(url, { headers: { Accept: 'application/json' } });
+
+    if (!response.ok) {
+      // OData error: { error: { message } }
+      const body = await response.json().catch(() => null);
+      throw new Error(body?.error?.message || `HTTP ${response.status}`);
+    }
+
+    const data = await response.json();
+    items.push(...data.value);
+
+    // nextLink is relative
+    const next = data['@odata.nextLink'];
+    url = next ? new URL(next, base).href : null;
+  }
+
+  return items.map((item) => new Product(item));
 }
 
 // filter: category + search (case-insensitive)
@@ -77,16 +109,23 @@ function update() {
 }
 
 // ui states
+// textContent -> no html injection
 function showLoading() {
-  // TODO
+  dom.status.className = 'status status--loading';
+  dom.status.textContent = 'Loading products…';
+  dom.status.hidden = false;
 }
 
 function showError(message) {
-  // TODO
+  dom.status.className = 'status status--error';
+  dom.status.textContent = `Failed to load products: ${message}`;
+  dom.status.hidden = false;
 }
 
 function hideStatus() {
-  // TODO
+  dom.status.hidden = true;
+  dom.status.className = 'status';
+  dom.status.textContent = '';
 }
 
 // events
