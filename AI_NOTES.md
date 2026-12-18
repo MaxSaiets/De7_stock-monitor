@@ -1,6 +1,24 @@
 # AI Notes
+## Коротко
 
-## Prompt 1
+Асистенти: Claude Code opus 5.5 medium manual, писав код по моїх промптах. Ще Claude в чаті, з ним розбирав завдання, SQL та перевіряв результат.
+Промпти: у файлі, також питався дрібниці та гуглив як краще google.
+
+Де AI помилився:
+
+1. В дослідженні написав що товарів на дозамовлення 17, умова 0 < stock. Сказав виправити, він перевірив запитом до сервісу вийшло 18.
+2. Написав що каркас ще не закомічений, хоча коміти вже були. Не подивився в git log.
+3. Поставив position sticky на шапку таблиці, прибрав.
+4. Не потрібна складна логіка.
+
+Що робив сам:
+
+Перед початком десь годину дивився API через Postman та повторював SQL, бо трохи забув.
+Репозиторій, GitHub Pages, всі коміти та пуши
+Перевіряв сторінку числа в підсумках, фільтр, пошук, сортування.
+Спростив формат чисел (toFixed замість Intl.NumberFormat) та сортування.
+
+## Prompt
 
 ```
 твоя задача ініціалізувати javascript html css проект. Мають бути тільки такі файли: index.html, styles.css, app.js, README.md, AI_NOTES.md, папка sql з файлом queries.sql.
@@ -36,7 +54,7 @@ git вже ініціалізований, працювати поетапно, 
 - Suppliers: many nulls (Region 20, Fax 16, HomePage 24); HomePage in Access format `text#url#`
 - Missing entity -> HTTP 404 + JSON `error.message`
 
-## Prompt 2
+## Prompt
 
 ```
 помилка в дослідженні 17 товарів з низьким залишком, але має бути 18. Умови 0<stock в завданні нема не придумуй свої. Виправ це в AI_NOTES.
@@ -57,7 +75,7 @@ js потім, заглушки створи
 - Verified via OData `$filter=Discontinued eq false and UnitsInStock le ReorderLevel&$count=true` -> 18
 - Proposed stages, waiting for approval
 
-## Prompt 3
+## Prompt
 
 ```
 погоджую, підсупки по фідфільтрованим, сортування списком через select option
@@ -68,7 +86,7 @@ js потім, заглушки створи
 - Stage 0: already committed by user (`init`, `docs`)
 - Stage 1: HTML markup (defer, controls, summary, status, table)
 
-## Prompt 4
+## Prompt
 
 ```
 коміт зробив продожуй далі
@@ -82,7 +100,7 @@ js потім, заглушки створи
 - Loading spinner `status--loading`, error `status--error`
 - Media: <=900px (2-col controls), <=600px (table -> cards via `data-label`)
 
-## Prompt 5
+## Prompt
 
 ```
 продовжуй далі без коміту зарез
@@ -95,7 +113,7 @@ js потім, заглушки створи
 - Stubs: fetchProducts (async), filterProducts, sortProducts, renderCategories, renderTable, renderSummary, update, showLoading, showError, hideStatus, bindEvents, init (async)
 - Removed DOMContentLoaded (defer -> DOM ready)
 
-## Prompt 6
+## Prompt
 
 ```
 зарез поетапно кожну функцію js запропонуй та пишем разом, перед роботою досліджуй odata тощо. після кожної функції зупиняйся, поясни що вона робить та як дуже коротко та протестуй
@@ -108,7 +126,7 @@ js потім, заглушки створи
 - Step 1: class Product (fields map, `needsReorder()`, getter `stockValue`)
 - Tested in Node on real data: 77 products, 18 reorder, value 74050.85 — all PASS
 
-## Prompt 7
+## Prompt
 
 ```
 продовжуй далі без коміту, fetchProducts
@@ -119,7 +137,7 @@ js потім, заглушки створи
 - Step 2: `fetchProducts` — async/await loop over `@odata.nextLink` (relative -> `new URL`), `response.ok` check, OData error message, returns `Product[]`
 - Tested in Node: 77 products / 4 requests, nextLink keeps `$select`, 400 / 503 / network errors -> throw — all PASS
 
-## Prompt 8
+## Prompt
 
 ```
 продовжуй далі без коміту, showLoading showError hideStatus
@@ -131,7 +149,7 @@ js потім, заглушки створи
 - Tested in Node with fake element: 3 states + html in message stays text — all PASS
 - Checked CSS classes exist in styles.css
 
-## Prompt 9
+## Prompt
 
 ```
 закомітив. давай filterProducts
@@ -143,7 +161,7 @@ js потім, заглушки створи
 - Tested in Node on real data: 15 checks PASS; client counts == OData `contains()` for "ch", "sauce", "ö", "lager"
 - First test run: my wrong expectation (Beverages has 2 "lager"), fixed test, not code
 
-## Prompt 10
+## Prompt
 
 ```
 закомітив. давай sortProducts
@@ -155,7 +173,7 @@ js потім, заглушки створи
 - Stable sort -> ties keep ProductID order (asc and desc)
 - Tested in Node on real data: 12 checks PASS; stock-asc top 6 == OData `$orderby=UnitsInStock,ProductID`
 
-## Prompt 11
+## Prompt
 
 ```
 закомітив. давай renderCategories
@@ -166,7 +184,7 @@ js потім, заглушки створи
 - Step 6: `renderCategories` — unique names via `Set`, sort A-Z (`localeCompare`), `<option>` via createElement + textContent, keep "All categories"
 - Tested in Node with fake select: 9 options, sorted, unique, each option filters to products (sum 77) — all PASS
 
-## Prompt 12
+## Prompt
 
 ```
 закомітив. давай renderTable
@@ -181,7 +199,7 @@ js потім, заглушки створи
 - textContent only -> no HTML injection
 - Tested in Node with fake DOM: 15 checks PASS
 
-## Prompt 13
+## Prompt
 
 ```
 закомітив. давай renderSummary
@@ -193,7 +211,7 @@ js потім, заглушки створи
 - Step 8: `renderSummary` — count, `needsReorder()` count, sum of `stockValue`, `moneyFormat` (2 decimals)
 - Tested in Node: ALL + 8 categories match expected, search, zero stock, empty list — 13 checks PASS
 
-## Prompt 14
+## Prompt
 
 ```
 закомітив. update bindEvents і init разом
@@ -207,3 +225,19 @@ js потім, заглушки створи
 - E2E test: headless Chrome via CDP, real page + real OData — 19 checks PASS (loading, defer, 77 rows, totals, filter, search, sort, empty, 375px cards without horizontal scroll, error on blocked API, no JS errors)
 - First run: loading check FAIL — test timing (checked before defer script ran), fixed test, not code
 - Screenshots reviewed: desktop, 375px, error
+
+## Prompt
+
+```
+закомітив усе, проведи тестування
+```
+
+### Actions
+- Noted user changes: `toFixed(2)` instead of Intl, simpler `sortProducts`, sticky header removed
+- Updated test expectations (no thousands separator); unit tests skip auto `init()` in Node sandbox
+- Unit tests (Node, real OData): 81 checks PASS
+- Exhaustive: 22 527 combos (9 categories x 2 503 queries) — count, reorder, value == integer-cents truth; toFixed(2) correct for all 77 products; 45 category x sort combos
+- E2E Chrome + Edge: 32 checks each PASS — widths 320..1920 (no horizontal scroll, cards <= 600px), HTTP 500 OData error message, blocked network, labels, no JS errors
+- Static: only allowed files, no libs, no TODO, no Cyrillic in code/UI, 33 classes all BEM and all in CSS (no unused CSS), all JS ids exist in HTML
+- sql/queries.sql vs OData equivalents: Q1 31 rows (top Côte de Blaye), Q2 Seafood 12, Q3 reorder 18 (== app)
+- No code changes
