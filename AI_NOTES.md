@@ -67,3 +67,30 @@ js потім, заглушки створи
 - Decisions: summary by filtered list; sort via `<select>`
 - Stage 0: already committed by user (`init`, `docs`)
 - Stage 1: HTML markup (defer, controls, summary, status, table)
+
+## Prompt 4
+
+```
+коміт зробив продожуй далі
+```
+
+### Actions
+- Stage 2: styles.css
+- CSS vars, BEM blocks: controls, summary, status, table, badge
+- Reorder row: `table__row--reorder` (red)
+- Badges: `badge--ok`, `badge--reorder`, `badge--discontinued`
+- Loading spinner `status--loading`, error `status--error`
+- Media: <=900px (2-col controls), <=600px (table -> cards via `data-label`)
+
+## Prompt 5
+
+```
+продовжуй далі без коміту зарез
+```
+
+### Actions
+- Stage 3: app.js stubs, no logic
+- Config, state, dom refs
+- Class `Product`: constructor, `needsReorder()`, getter `stockValue`
+- Stubs: fetchProducts (async), filterProducts, sortProducts, renderCategories, renderTable, renderSummary, update, showLoading, showError, hideStatus, bindEvents, init (async)
+- Removed DOMContentLoaded (defer -> DOM ready)
