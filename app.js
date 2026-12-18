@@ -203,7 +203,13 @@ function renderTable(products) {
 
 // totals for filtered list
 function renderSummary(products) {
-  // TODO
+  const reorderCount = products.filter((product) => product.needsReorder()).length;
+  const totalValue = products.reduce((sum, product) => sum + product.stockValue, 0);
+
+  dom.summaryTotal.textContent = String(products.length);
+  dom.summaryReorder.textContent = String(reorderCount);
+  // float noise (…849999) removed by 2-decimal format
+  dom.summaryValue.textContent = moneyFormat.format(totalValue);
 }
 
 // filter -> sort -> render

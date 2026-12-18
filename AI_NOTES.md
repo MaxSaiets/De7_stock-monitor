@@ -180,3 +180,15 @@ js потім, заглушки створи
 - Empty list -> "No products found" (colspan 6); `replaceChildren` -> one DOM update
 - textContent only -> no HTML injection
 - Tested in Node with fake DOM: 15 checks PASS
+
+## Prompt 13
+
+```
+закомітив. давай renderSummary
+```
+
+### Actions
+- OData check: expected totals per category computed independently in integer cents (ALL 77 / 18 / 74050.85)
+- Float sum = 74050.84999999999 -> 2-decimal format gives 74,050.85, no cents math needed
+- Step 8: `renderSummary` — count, `needsReorder()` count, sum of `stockValue`, `moneyFormat` (2 decimals)
+- Tested in Node: ALL + 8 categories match expected, search, zero stock, empty list — 13 checks PASS
