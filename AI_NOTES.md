@@ -142,3 +142,15 @@ js потім, заглушки створи
 - Step 4: `filterProducts` — category exact match (`''` = all) + name `toLowerCase().includes()`, query trimmed
 - Tested in Node on real data: 15 checks PASS; client counts == OData `contains()` for "ch", "sauce", "ö", "lager"
 - First test run: my wrong expectation (Beverages has 2 "lager"), fixed test, not code
+
+## Prompt 10
+
+```
+закомітив. давай sortProducts
+```
+
+### Actions
+- OData check: 10 duplicate prices, 16 duplicate stock values; server order = ProductID; values are numbers
+- Step 5: `sortProducts` — parse `field-direction` from select, `SORT_FIELDS` map, numeric compare * sign, copy array; `''` / unknown -> unchanged
+- Stable sort -> ties keep ProductID order (asc and desc)
+- Tested in Node on real data: 12 checks PASS; stock-asc top 6 == OData `$orderby=UnitsInStock,ProductID`

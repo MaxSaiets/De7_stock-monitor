@@ -91,8 +91,24 @@ function filterProducts(products) {
 }
 
 // sort: price / stock, asc / desc
+// select value -> Product field
+const SORT_FIELDS = {
+  price: 'price',
+  stock: 'stock',
+};
+
 function sortProducts(products) {
-  // TODO
+  // '' = default (server order by ProductID)
+  if (!state.sort) return products;
+
+  const [key, direction] = state.sort.split('-');
+  const field = SORT_FIELDS[key];
+  if (!field) return products;
+
+  const sign = direction === 'desc' ? -1 : 1;
+
+  // copy -> no mutation; stable sort keeps id order on ties
+  return [...products].sort((a, b) => (a[field] - b[field]) * sign);
 }
 
 // category options
