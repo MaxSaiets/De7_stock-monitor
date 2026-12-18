@@ -80,7 +80,14 @@ async function fetchProducts() {
 
 // filter: category + search (case-insensitive)
 function filterProducts(products) {
-  // TODO
+  const query = state.search.trim().toLowerCase();
+
+  return products.filter((product) => {
+    // '' = all categories
+    const byCategory = !state.category || product.category === state.category;
+    const byName = !query || product.name.toLowerCase().includes(query);
+    return byCategory && byName;
+  });
 }
 
 // sort: price / stock, asc / desc

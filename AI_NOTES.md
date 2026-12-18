@@ -130,3 +130,15 @@ js потім, заглушки створи
 - `textContent` only -> no HTML injection
 - Tested in Node with fake element: 3 states + html in message stays text — all PASS
 - Checked CSS classes exist in styles.css
+
+## Prompt 9
+
+```
+закомітив. давай filterProducts
+```
+
+### Actions
+- OData check: 16 names with diacritics (Knäckebröd, Côte, Soße), category names with `/`, no leading/trailing spaces
+- Step 4: `filterProducts` — category exact match (`''` = all) + name `toLowerCase().includes()`, query trimmed
+- Tested in Node on real data: 15 checks PASS; client counts == OData `contains()` for "ch", "sauce", "ö", "lager"
+- First test run: my wrong expectation (Beverages has 2 "lager"), fixed test, not code
