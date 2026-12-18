@@ -1,0 +1,22 @@
+/* base */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.page {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
+
+/* header */
+.header {}
+
+.header__title {}
+
+/* main */
+.main {}
+
+/* footer */
+.footer {}
